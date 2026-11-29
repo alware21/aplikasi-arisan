@@ -375,11 +375,13 @@
 
 
 {% block scripts %}
-<!-- Canvas Confetti -->
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
 <script>
-  // Candidate pool data from server (all members who haven't won yet)
+((window) => {
+  // Bersihkan interval sebelumnya jika ada saat perpindahan tab cepat
+  if (window.__kocokanState && window.__kocokanState.rollingInterval) {
+    clearInterval(window.__kocokanState.rollingInterval);
+  }
+
   const candidates = [
     {% for p in kandidat_siap %}
       { id: {{ p.id }}, lot: {{ p.nomor_undian }}, nama: "{{ p.anggota.nama|escapejs }}" },
@@ -387,18 +389,15 @@
   ];
 
   let isRaffling = false;
-
-  // =========================================================================
-  // FITUR C: WEBAUDIO SOUND ENGINE (100% OFFLINE SYNTHESIS)
-  // =========================================================================
   let audioCtx = null;
   let isSoundMuted = false;
   let rollingInterval = null;
+  window.__kocokanState = { rollingInterval: null };
 
   function initAudio() {
     if (!audioCtx) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (AudioContext) audioCtx = new AudioContext();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
     }
     if (audioCtx && audioCtx.state === 'suspended') {
       audioCtx.resume();
@@ -415,28 +414,25 @@
       try {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        
-        // Denting koin dan putaran bola kaca
         const freqs = [380, 520, 680, 840, 1060];
         osc.frequency.value = freqs[Math.floor(Math.random() * freqs.length)];
         osc.type = 'triangle';
-        
         gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
-        
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        
         osc.start();
         osc.stop(audioCtx.currentTime + 0.08);
-      } catch(e) {}
+      } catch (e) {}
     }, 85);
+    window.__kocokanState.rollingInterval = rollingInterval;
   }
 
   function stopRollingSound() {
     if (rollingInterval) {
       clearInterval(rollingInterval);
       rollingInterval = null;
+      window.__kocokanState.rollingInterval = null;
     }
   }
 
@@ -445,7 +441,6 @@
     initAudio();
     if (!audioCtx) return;
 
-    // Nada Terompet Kemenangan (C5 -> E5 -> G5 -> C6 Triumphant)
     const notes = [
       { f: 523.25, d: 0.16, wait: 0 },
       { f: 659.25, d: 0.16, wait: 0.16 },
@@ -458,19 +453,15 @@
         try {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-
-          osc.type = 'sawtooth'; // Brass / trumpet timbre
+          osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(n.f, audioCtx.currentTime);
-
           gain.gain.setValueAtTime(0.20, audioCtx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + n.d);
-
           osc.connect(gain);
           gain.connect(audioCtx.destination);
-
           osc.start();
           osc.stop(audioCtx.currentTime + n.d);
-        } catch(e) {}
+        } catch (e) {}
       }, n.wait * 1000);
     });
   }
@@ -488,13 +479,44 @@
         label.innerText = 'Audio: On';
         initAudio();
       }
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     }
   }
 
-  // =========================================================================
-  // LOGIKA PENGUNDIAN LIVE (THE CRYSTAL GLOBE DRAW)
-  // =========================================================================
+  function triggerConfetti() {
+    if (typeof confetti === 'function') {
+      confetti({
+        particleCount: 140,
+        spread: 75,
+        origin: { y: 0.6 },
+        colors: ['#FBBF24', '#F59E0B', '#FDE68A', '#EF4444', '#10B981', '#FFFFFF']
+      });
+    }
+  }
+
+  function showWinnerModal(data) {
+    const modal = document.getElementById('modalPemenang');
+    if (!modal) return;
+    document.getElementById('modalPemenangNama').innerText = data.pemenang_nama;
+    document.getElementById('modalPemenangLot').innerText = `#${String(data.nomor_undian).padStart(2, '0')}`;
+    document.getElementById('modalPemenangHadiah').innerText = data.total_hadiah;
+    document.getElementById('modalPemenangPeriode').innerText = `Periode Ke-${data.periode_ke}`;
+
+    const kuitansiUrl = `${window.location.origin}/kuitansi/${data.kuitansi_id}/`;
+    document.getElementById('modalBtnKuitansi').href = kuitansiUrl;
+
+    const waBtn = document.getElementById('modalBtnWA');
+    if (waBtn) {
+      const waText = encodeURIComponent(`🎉 *SELAMAT KEPADA PEMENANG ARISAN!* 🎉\nKelompok: *{{ kelompok.nama_kelompok }}*\nPutaran Ke: *${data.periode_ke}*\n\nNama: *${data.pemenang_nama}*\nNomor Lot: *#${String(data.nomor_undian).padStart(2, '0')}*\nTotal Hadiah: *${data.total_hadiah}*\n\nLihat Kuitansi Resmi Digital Sah:\n${kuitansiUrl}`);
+      const cleanPhone = (data.kontak || '').replace(/[^0-9]/g, '');
+      waBtn.href = cleanPhone ? `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${waText}` : `https://api.whatsapp.com/send?text=${waText}`;
+    }
+
+    modal.classList.remove('hidden');
+    if (typeof window.lockBodyScroll === 'function') window.lockBodyScroll();
+    if (window.lucide) lucide.createIcons();
+  }
+
   function mulaiPengocokan() {
     {% if user_role != 'ketua' %}
       alert('Akses Ditolak! Hanya Ketua Kelompok yang berwenang memutar roda undian.');
@@ -517,18 +539,14 @@
     const btnKocok = document.getElementById('btnKocok');
 
     if (btnKocok) btnKocok.disabled = true;
-    sphere.classList.add('spinning');
+    if (sphere) sphere.classList.add('spinning');
 
-    // Fast cycling animation di dalam bola kristal
-    let counter = 0;
     const interval = setInterval(() => {
       const randomCand = candidates[Math.floor(Math.random() * candidates.length)];
-      sphereLot.innerText = `Lot #${String(randomCand.lot).padStart(2, '0')}`;
-      sphereNama.innerText = randomCand.nama;
-      counter++;
+      if (sphereLot) sphereLot.innerText = `Lot #${String(randomCand.lot).padStart(2, '0')}`;
+      if (sphereNama) sphereNama.innerText = randomCand.nama;
     }, 75);
 
-    // Call Backend API to pick true winner securely
     fetch("{% url 'proses_kocok_api' kelompok.id %}", {
       method: 'POST',
       headers: {
@@ -541,68 +559,33 @@
       setTimeout(() => {
         clearInterval(interval);
         stopRollingSound();
-        sphere.classList.remove('spinning');
+        if (sphere) sphere.classList.remove('spinning');
         isRaffling = false;
 
         if (data.status === 'success') {
-          sphereLot.innerText = `Lot #${String(data.nomor_undian).padStart(2, '0')}`;
-          sphereNama.innerText = data.pemenang_nama;
-
-          // Terompet Kemenangan & Hujan Konfeti
+          if (sphereLot) sphereLot.innerText = `Lot #${String(data.nomor_undian).padStart(2, '0')}`;
+          if (sphereNama) sphereNama.innerText = data.pemenang_nama;
           playVictoryFanfare();
           triggerConfetti();
-
-          // Show Modal Kemenangan
-          setTimeout(() => {
-            showWinnerModal(data);
-          }, 800);
+          setTimeout(() => showWinnerModal(data), 800);
         } else {
           alert(data.message || 'Gagal memproses undian.');
           if (btnKocok) btnKocok.disabled = false;
         }
       }, 3000);
     })
-    .catch(err => {
+    .catch(() => {
       clearInterval(interval);
       stopRollingSound();
-      sphere.classList.remove('spinning');
+      if (sphere) sphere.classList.remove('spinning');
       isRaffling = false;
       if (btnKocok) btnKocok.disabled = false;
       alert('Terjadi kesalahan jaringan.');
     });
   }
 
-  function triggerConfetti() {
-    confetti({
-      particleCount: 140,
-      spread: 75,
-      origin: { y: 0.6 },
-      colors: ['#FBBF24', '#F59E0B', '#FDE68A', '#EF4444', '#10B981', '#FFFFFF']
-    });
-  }
-
-  function showWinnerModal(data) {
-    const modal = document.getElementById('modalPemenang');
-    document.getElementById('modalPemenangNama').innerText = data.pemenang_nama;
-    document.getElementById('modalPemenangLot').innerText = `#${String(data.nomor_undian).padStart(2, '0')}`;
-    document.getElementById('modalPemenangHadiah').innerText = data.total_hadiah;
-    document.getElementById('modalPemenangPeriode').innerText = `Periode Ke-${data.periode_ke}`;
-    
-    const kuitansiUrl = `${window.location.origin}/kuitansi/${data.kuitansi_id}/`;
-    document.getElementById('modalBtnKuitansi').href = kuitansiUrl;
-
-    // Direct WhatsApp Share (Fitur E)
-    const waBtn = document.getElementById('modalBtnWA');
-    if (waBtn) {
-      const waText = encodeURIComponent(`🎉 *SELAMAT KEPADA PEMENANG ARISAN!* 🎉\nKelompok: *{{ kelompok.nama_kelompok }}*\nPutaran Ke: *${data.periode_ke}*\n\nNama: *${data.pemenang_nama}*\nNomor Lot: *#${String(data.nomor_undian).padStart(2, '0')}*\nTotal Hadiah: *${data.total_hadiah}*\n\nLihat Kuitansi Resmi Digital Sah:\n${kuitansiUrl}`);
-      const cleanPhone = (data.kontak || '').replace(/[^0-9]/g, '');
-      waBtn.href = cleanPhone ? `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${waText}` : `https://api.whatsapp.com/send?text=${waText}`;
-    }
-
-    modal.classList.remove('hidden');
-    if (typeof lockBodyScroll === 'function') lockBodyScroll();
-    lucide.createIcons();
-  }
+  window.mulaiPengocokan = mulaiPengocokan;
+  window.toggleSound = toggleSound;
 
   window.openModalHapusRiwayat = function(riwayatId, periode, namaPemenang) {
     const modal = document.getElementById('modalHapusRiwayat');
@@ -614,7 +597,7 @@
         textInfo.innerHTML = `Hapus kemenangan <strong class="text-stone-900">${namaPemenang}</strong> pada <strong class="text-amber-900">Periode Ke-${periode}</strong>?`;
       }
       modal.classList.remove('hidden');
-      if (typeof lockBodyScroll === 'function') lockBodyScroll();
+      if (typeof window.lockBodyScroll === 'function') window.lockBodyScroll();
       if (window.lucide) lucide.createIcons();
     }
   };
@@ -623,7 +606,7 @@
     const modal = document.getElementById('modalHapusRiwayat');
     if (modal) {
       modal.classList.add('hidden');
-      if (typeof unlockBodyScroll === 'function') unlockBodyScroll();
+      if (typeof window.unlockBodyScroll === 'function') window.unlockBodyScroll();
     }
   };
 
@@ -631,7 +614,7 @@
     const modal = document.getElementById('modalHapusSemuaRiwayat');
     if (modal) {
       modal.classList.remove('hidden');
-      if (typeof lockBodyScroll === 'function') lockBodyScroll();
+      if (typeof window.lockBodyScroll === 'function') window.lockBodyScroll();
       if (window.lucide) lucide.createIcons();
     }
   };
@@ -640,14 +623,9 @@
     const modal = document.getElementById('modalHapusSemuaRiwayat');
     if (modal) {
       modal.classList.add('hidden');
-      if (typeof unlockBodyScroll === 'function') unlockBodyScroll();
+      if (typeof window.unlockBodyScroll === 'function') window.unlockBodyScroll();
     }
   };
-
-  // Compatibility aliases
-  function openModalHapusRiwayat(id, periode, nama) { window.openModalHapusRiwayat(id, periode, nama); }
-  function closeModalHapusRiwayat() { window.closeModalHapusRiwayat(); }
-  function openModalHapusSemuaRiwayat() { window.openModalHapusSemuaRiwayat(); }
-  function closeModalHapusSemuaRiwayat() { window.closeModalHapusSemuaRiwayat(); }
+})(window);
 </script>
 {% endblock %}

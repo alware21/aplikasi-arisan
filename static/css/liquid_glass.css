@@ -67,20 +67,25 @@ textarea,
   -webkit-tap-highlight-color: transparent !important;
 }
 
-html,
+html {
+  min-height: 100%;
+  margin: 0;
+  overscroll-behavior-y: contain;
+}
+
 body {
-  background-color: #faf8f2;
+  background-color: #faf6eb;
   background-image:
-    radial-gradient(at 10% 10%, rgba(254, 243, 199, 0.7) 0px, transparent 50%),
-    radial-gradient(at 90% 10%, rgba(253, 230, 138, 0.5) 0px, transparent 50%),
-    radial-gradient(at 50% 90%, rgba(254, 240, 138, 0.5) 0px, transparent 50%),
-    radial-gradient(at 80% 80%, rgba(251, 191, 36, 0.2) 0px, transparent 40%);
+    radial-gradient(at 10% 10%, rgba(254, 243, 199, 0.85) 0px, transparent 50%),
+    radial-gradient(at 90% 10%, rgba(253, 230, 138, 0.6) 0px, transparent 50%),
+    radial-gradient(at 50% 90%, rgba(254, 240, 138, 0.55) 0px, transparent 50%),
+    radial-gradient(at 80% 80%, rgba(251, 191, 36, 0.25) 0px, transparent 42%);
   background-attachment: fixed;
   color: var(--text-primary);
   min-height: 100vh;
   max-width: 100%;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   overscroll-behavior-y: contain;
 }
 
@@ -200,10 +205,10 @@ body {
    MAIN APPLICATION SHELL (FROSTED GLASS DESKTOP & FULLSCREEN MOBILE CONTAINER)
    ============================================================================== */
 .app-window-frame {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 253, 247, 0.82);
   backdrop-filter: blur(35px);
   -webkit-backdrop-filter: blur(35px);
-  overflow: hidden;
+  overflow: visible;
   position: relative;
   transition: all 0.3s ease;
   width: 100%;
@@ -211,6 +216,7 @@ body {
 
 @media (min-width: 768px) {
   .app-window-frame {
+    overflow: hidden;
     border-radius: 36px;
     box-shadow:
       0 35px 85px -20px rgba(217, 119, 6, 0.16),
@@ -422,22 +428,23 @@ body {
   height: 60px !important;
   z-index: 99999 !important;
 
-  /* Latar Kaca Emas Cair Transparan */
+  /* Emas Cair Kaca Transparan Kaya Warna (Vivid Amber Glass - Tidak Pucat, Tetap Tembus) */
   background: linear-gradient(
     180deg,
-    rgba(245, 158, 11, 0.9) 0%,
-    rgba(217, 119, 6, 0.88) 100%
+    rgba(245, 158, 11, 0.78) 0%,
+    rgba(217, 119, 6, 0.72) 55%,
+    rgba(180, 83, 9, 0.78) 100%
   ) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(16px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(210%) !important;
   border-radius: 9999px !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
-  border-top: 2px solid rgba(255, 255, 255, 0.85) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.6) !important;
+  border-top: 2px solid rgba(255, 255, 255, 0.88) !important;
   box-shadow:
-    0 12px 32px -4px rgba(180, 83, 9, 0.4),
+    0 12px 32px -4px rgba(180, 83, 9, 0.38),
     0 4px 12px rgba(0, 0, 0, 0.08),
-    inset 0 2.5px 3px rgba(255, 255, 255, 0.7),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.18) !important;
+    inset 0 2px 3px rgba(255, 251, 235, 0.65),
+    inset 0 -2px 3px rgba(120, 53, 15, 0.22) !important;
   padding: 4px 6px !important;
   box-sizing: border-box !important;
   overflow: visible !important;
@@ -527,7 +534,8 @@ body {
   background: transparent !important; /* HILANGKAN WARNA PUTIH PADAT! */
   border: none !important;
   box-shadow: none !important;
-  color: rgba(255, 255, 255, 0.85) !important;
+  color: #ffffff !important;
+  filter: drop-shadow(0 1px 3px rgba(120, 53, 15, 0.45)) !important;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 

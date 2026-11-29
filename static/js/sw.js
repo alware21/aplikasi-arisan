@@ -1,5 +1,5 @@
-// Service Worker PWA Arisan Digital v3 (Network-First Turbo Edition)
-const CACHE_NAME = 'arisan-cache-v3';
+// Service Worker PWA Arisan Digital v4 (KeepAlive & Liquid Glass Edition)
+const CACHE_NAME = 'arisan-cache-v4';
 const STATIC_ASSETS = [
   '/static/css/liquid_glass.css',
   '/static/img/logo.svg',

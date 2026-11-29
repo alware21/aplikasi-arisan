@@ -67,21 +67,23 @@
         height: 60px !important;
         z-index: 99999 !important;
 
+        /* Emas Cair Kaca Transparan Kaya Warna (Vivid Amber Glass - Tidak Pucat, Tetap Tembus) */
         background: linear-gradient(
           180deg,
-          rgba(245, 158, 11, 0.9) 0%,
-          rgba(217, 119, 6, 0.88) 100%
+          rgba(245, 158, 11, 0.78) 0%,
+          rgba(217, 119, 6, 0.72) 55%,
+          rgba(180, 83, 9, 0.78) 100%
         ) !important;
-        backdrop-filter: blur(24px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+        backdrop-filter: blur(16px) saturate(210%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(210%) !important;
         border-radius: 9999px !important;
-        border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
-        border-top: 2px solid rgba(255, 255, 255, 0.85) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.6) !important;
+        border-top: 2px solid rgba(255, 255, 255, 0.88) !important;
         box-shadow:
-          0 12px 32px -4px rgba(180, 83, 9, 0.4),
+          0 12px 32px -4px rgba(180, 83, 9, 0.38),
           0 4px 12px rgba(0, 0, 0, 0.08),
-          inset 0 2.5px 3px rgba(255, 255, 255, 0.7),
-          inset 0 -2px 3px rgba(0, 0, 0, 0.18) !important;
+          inset 0 2px 3px rgba(255, 251, 235, 0.65),
+          inset 0 -2px 3px rgba(120, 53, 15, 0.22) !important;
         padding: 4px 6px !important;
         box-sizing: border-box !important;
         overflow: visible !important;
@@ -172,7 +174,8 @@
         background: transparent !important; /* HILANGKAN WARNA PUTIH PADAT! */
         border: none !important;
         box-shadow: none !important;
-        color: rgba(255, 255, 255, 0.85) !important;
+        color: #ffffff !important;
+        filter: drop-shadow(0 1px 3px rgba(120, 53, 15, 0.45)) !important;
         transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
       }
 
@@ -326,7 +329,7 @@
        MAIN APPLICATION SHELL (FROSTED 3D DESKTOP & MOBILE WINDOW)
        ======================================================================== -->
     <div
-      class="app-window-frame w-full max-w-[1440px] min-w-0 min-h-screen md:min-h-[880px] flex flex-col md:flex-row relative overflow-x-hidden"
+      class="app-window-frame w-full max-w-[1440px] min-w-0 min-h-screen md:min-h-[880px] flex flex-col md:flex-row relative overflow-visible md:overflow-hidden"
     >
       <!-- ====================================================================
          1. DESKTOP FROSTED CAPSULE SIDEBAR (HIDDEN ON MOBILE, FLEX ON MD)
@@ -480,7 +483,7 @@
       <main
         id="mainContentContainer"
         data-room-code="{{ kelompok.kode_room|default:'' }}"
-        class="flex-1 min-w-0 w-full max-w-full flex flex-col bg-white/90 overflow-y-auto overflow-x-hidden pb-28 md:pb-8"
+        class="flex-1 min-w-0 w-full max-w-full flex flex-col bg-[#FFFDF7]/60 backdrop-blur-sm pb-28 md:pb-8"
       >
         <!-- Header Top Bar (Desktop & Mobile) -->
         <header
@@ -513,22 +516,33 @@
               </div>
             </div>
 
-            {% if kelompok %}
-            <div
-              class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold shadow-sm"
-            >
-              <span class="text-[10px] text-stone-500">Room:</span>
-              <strong class="font-mono text-amber-800"
-                >{{ kelompok.kode_room }}</strong
+            <div class="flex items-center gap-1.5">
+              {% if kelompok %}
+              <div
+                class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold shadow-sm"
               >
+                <span class="text-[10px] text-stone-500">Room:</span>
+                <strong class="font-mono text-amber-800"
+                  >{{ kelompok.kode_room }}</strong
+                >
+                <button
+                  onclick="copyRoomCode('{{ kelompok.kode_room }}')"
+                  class="p-0.5 text-amber-700"
+                >
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                </button>
+              </div>
+              {% endif %}
               <button
-                onclick="copyRoomCode('{{ kelompok.kode_room }}')"
-                class="p-0.5 text-amber-700"
+                type="button"
+                onclick="toggleGlobalSound()"
+                data-sound-toggle="true"
+                title="Suara Efek UI (Aktif / Bisu)"
+                class="w-8 h-8 rounded-full bg-amber-50/90 border border-amber-200 text-amber-700 flex items-center justify-center shadow-xs active:scale-95 transition-all"
               >
-                <i data-lucide="copy" class="w-3 h-3"></i>
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
-            {% endif %}
           </div>
 
           <!-- Desktop Left Identity: Arisan Brand & Program Aktif (Khusus Layar Desktop) -->
@@ -606,6 +620,15 @@
             {% endif %}
 
             <div class="flex items-center gap-2 pl-2 border-l border-stone-200">
+              <button
+                type="button"
+                onclick="toggleGlobalSound()"
+                data-sound-toggle="true"
+                title="Suara Efek UI (Aktif / Bisu)"
+                class="w-8 h-8 rounded-full bg-amber-50/90 hover:bg-amber-100 border border-amber-200/80 text-amber-700 flex items-center justify-center shadow-xs active:scale-95 transition-all"
+              >
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
               {% if user_role == 'ketua' %}
               <span class="badge-role-ketua-3d"
                 ><span>👑</span><span>KETUA</span></span
@@ -646,9 +669,11 @@
         </div>
         {% endif %}
 
-        <!-- Page Content Block -->
+        <!-- Page Content Block (Persistent React-Style KeepAlive Panels) -->
         <div id="dynamicPageContent" class="p-4 sm:p-6 md:p-8 flex-1">
-          {% block content %}{% endblock %}
+          <div class="spa-tab-panel" data-spa-path="{{ request.path }}">
+            {% block content %}{% endblock %}
+          </div>
         </div>
 
         <!-- Footer Bar (Clearance Bawah Ekstra Khusus Mobile agar Tidak Tertutup Tab Bar) -->
@@ -1173,6 +1198,10 @@
           } catch (_) {}
         }
 
+        if (window.arisanAudio) {
+          window.arisanAudio.playTabBubble(true);
+        }
+
         // Buka modal
         const userRole = '{{ user_role|default:"anggota" }}';
         if (userRole === "ketua") {
@@ -1181,6 +1210,271 @@
           openModalQuickActionAnggota();
         }
       }
+
+      // =========================================================================
+      // TAHAP B: LIQUID GLASS WEB AUDIO SOUND ENGINE (0 KB, SYNTHETIC PURE)
+      // - Klik Tab: gelembung air / kaca ("blup-tik!")
+      // - Tarik PTR: karet ketapel menegang ("srrrrtgg") + kunci 70px
+      // - Lepas PTR: pegas jelly membal ("twewewewew!")
+      // =========================================================================
+      (function initArisanWebAudioEngine() {
+        const MUTE_KEY = "arisan_sound_muted";
+        let audioCtx = null;
+        let lastTensionAt = 0;
+        let lastTensionVal = 0;
+
+        function isMuted() {
+          try {
+            return localStorage.getItem(MUTE_KEY) === "1";
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function ensureContext() {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) {
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        }
+
+        // Buka kunci AudioContext pada sentuhan pertama user (Android WebView & Chrome)
+        const unlockOnce = () => {
+          try {
+            ensureContext();
+          } catch (_) {}
+        };
+        document.addEventListener("pointerdown", unlockOnce, { passive: true });
+        document.addEventListener("touchstart", unlockOnce, { passive: true });
+
+        function playTabBubble(isCenterPlus = false) {
+          if (isMuted()) return;
+          try {
+            const ctx = ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+
+            // Layer 1: Gelembung air bergulir ("blup")
+            const bubble = ctx.createOscillator();
+            const bFilter = ctx.createBiquadFilter();
+            const bGain = ctx.createGain();
+            bubble.type = "sine";
+            bubble.frequency.setValueAtTime(isCenterPlus ? 290 : 350, now);
+            bubble.frequency.exponentialRampToValueAtTime(
+              isCenterPlus ? 840 : 690,
+              now + (isCenterPlus ? 0.095 : 0.075),
+            );
+            bFilter.type = "bandpass";
+            bFilter.frequency.setValueAtTime(isCenterPlus ? 620 : 540, now);
+            bFilter.Q.value = 3.5;
+
+            bGain.gain.setValueAtTime(0.001, now);
+            bGain.gain.linearRampToValueAtTime(0.14, now + 0.012);
+            bGain.gain.exponentialRampToValueAtTime(
+              0.001,
+              now + (isCenterPlus ? 0.11 : 0.085),
+            );
+
+            bubble.connect(bFilter);
+            bFilter.connect(bGain);
+            bGain.connect(ctx.destination);
+            bubble.start(now);
+            bubble.stop(now + 0.12);
+
+            // Layer 2: Sentuhan kristal kaca halus ("tik!")
+            const glass = ctx.createOscillator();
+            const gGain = ctx.createGain();
+            glass.type = "triangle";
+            glass.frequency.setValueAtTime(isCenterPlus ? 2100 : 1850, now + 0.01);
+            glass.frequency.exponentialRampToValueAtTime(1420, now + 0.06);
+            gGain.gain.setValueAtTime(0.035, now + 0.01);
+            gGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            glass.connect(gGain);
+            gGain.connect(ctx.destination);
+            glass.start(now + 0.01);
+            glass.stop(now + 0.065);
+          } catch (_) {}
+        }
+
+        function updatePullTension(progress) {
+          if (isMuted()) return;
+          const nowMs = performance.now();
+          if (nowMs - lastTensionAt < 52 && Math.abs(progress - lastTensionVal) < 0.09) {
+            return;
+          }
+          lastTensionAt = nowMs;
+          lastTensionVal = progress;
+
+          try {
+            const ctx = ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const p = Math.max(0.05, Math.min(1, progress));
+
+            // Butir suara karet ketapel meregang ("srtt.. srrttg")
+            const dur = 0.042;
+            const len = Math.floor(ctx.sampleRate * dur);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+            }
+            const noise = ctx.createBufferSource();
+            noise.buffer = buf;
+
+            const bp = ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(340 + p * 860, now);
+            bp.Q.value = 4 + p * 6;
+
+            const ng = ctx.createGain();
+            ng.gain.setValueAtTime(0.03 + p * 0.06, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+            noise.connect(bp);
+            bp.connect(ng);
+            ng.connect(ctx.destination);
+            noise.start(now);
+
+            // Nada gesekan karet halus proporsional terhadap jarak tarikan
+            const creak = ctx.createOscillator();
+            const cg = ctx.createGain();
+            creak.type = "sawtooth";
+            creak.frequency.setValueAtTime(140 + p * 260, now);
+            creak.frequency.linearRampToValueAtTime(175 + p * 310, now + dur);
+            cg.gain.setValueAtTime(0.018 + p * 0.028, now);
+            cg.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+            const low = ctx.createBiquadFilter();
+            low.type = "lowpass";
+            low.frequency.value = 950;
+            creak.connect(low);
+            low.connect(cg);
+            cg.connect(ctx.destination);
+            creak.start(now);
+            creak.stop(now + dur + 0.005);
+          } catch (_) {}
+        }
+
+        function playSlingshotLock() {
+          if (isMuted()) return;
+          try {
+            const ctx = ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(760, now);
+            osc.frequency.exponentialRampToValueAtTime(1340, now + 0.055);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.07);
+          } catch (_) {}
+        }
+
+        function playJellyBounce() {
+          if (isMuted()) return;
+          try {
+            const ctx = ensureContext();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const dur = 0.42;
+
+            // Pegas utama ("twe-we-we-wew!") menggunakan FM LFO teredam
+            const carrier = ctx.createOscillator();
+            const lfo = ctx.createOscillator();
+            const lfoDepth = ctx.createGain();
+            const outGain = ctx.createGain();
+
+            carrier.type = "sine";
+            carrier.frequency.setValueAtTime(220, now);
+            carrier.frequency.exponentialRampToValueAtTime(430, now + 0.14);
+            carrier.frequency.exponentialRampToValueAtTime(340, now + dur);
+
+            lfo.type = "sine";
+            lfo.frequency.setValueAtTime(19, now);
+            lfoDepth.gain.setValueAtTime(85, now);
+            lfoDepth.gain.exponentialRampToValueAtTime(4, now + dur);
+
+            lfo.connect(lfoDepth);
+            lfoDepth.connect(carrier.frequency);
+
+            outGain.gain.setValueAtTime(0.001, now);
+            outGain.gain.linearRampToValueAtTime(0.18, now + 0.02);
+            outGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+            carrier.connect(outGain);
+            outGain.connect(ctx.destination);
+
+            carrier.start(now);
+            lfo.start(now);
+            carrier.stop(now + dur + 0.02);
+            lfo.stop(now + dur + 0.02);
+          } catch (_) {}
+        }
+
+        function syncSoundToggleUI() {
+          const muted = isMuted();
+          document.querySelectorAll("[data-sound-toggle]").forEach((btn) => {
+            btn.setAttribute(
+              "aria-label",
+              muted ? "Aktifkan Suara UI" : "Bisukan Suara UI",
+            );
+            btn.classList.toggle("text-stone-400", muted);
+            btn.classList.toggle("bg-stone-100", muted);
+            btn.classList.toggle("border-stone-200", muted);
+            btn.classList.toggle("text-amber-700", !muted);
+            btn.classList.toggle("bg-amber-50/90", !muted);
+            btn.classList.toggle("border-amber-200", !muted);
+            btn.innerHTML = `<i data-lucide="${muted ? "volume-x" : "volume-2"}" class="w-4 h-4"></i>`;
+            if (window.lucide) {
+              lucide.createIcons({ root: btn });
+            }
+          });
+        }
+
+        window.arisanAudio = {
+          isMuted,
+          playTabBubble,
+          updatePullTension,
+          playSlingshotLock,
+          playJellyBounce,
+          syncSoundToggleUI,
+        };
+
+        window.toggleGlobalSound = function () {
+          try {
+            const nextMuted = !isMuted();
+            localStorage.setItem(MUTE_KEY, nextMuted ? "1" : "0");
+            syncSoundToggleUI();
+            if (!nextMuted) {
+              playTabBubble(false);
+            }
+            if (typeof showToast === "function") {
+              showToast(
+                nextMuted
+                  ? "Efek suara UI dibisukan."
+                  : "Efek suara UI diaktifkan!",
+              );
+            }
+          } catch (_) {}
+        };
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", syncSoundToggleUI);
+        } else {
+          syncSoundToggleUI();
+        }
+      })();
 
       // =========================================================================
       // ROBUST CLIPBOARD HELPER (MENDUKUNG HTTPS DAN LOCAL HTTP IP SMARTPHONE)
@@ -1354,11 +1648,28 @@
       }
 
       // =========================================================================
-      // INSTANT NAVIGATION ENGINE & 0ms TOUCH FEEDBACK (TURBO SPA MODE)
-      // Menghilangkan delay 2 detik saat berpindah tabbar di HP!
+      // INSTANT PERSISTENT KEEP-ALIVE TAB ENGINE (< 1ms REACT-STYLE SWITCHING)
+      // Zero innerHTML thrashing, Zero Tailwind CDN recompile, Zero lag!
       // =========================================================================
+      const TAB_ROUTE_INDEX = {
+        "/dashboard/": 0,
+        "/kocokan/": 1,
+        "/riwayat-kas/": 3,
+        "/grup/": 4,
+      };
+
+      function normalizeTabPath(url) {
+        try {
+          return new URL(url, window.location.origin).pathname;
+        } catch (_) {
+          return url;
+        }
+      }
+
       document.addEventListener("click", (e) => {
-        const tabLink = e.target.closest(".mobile-tab-item, .sidebar-nav-item");
+        const tabLink = e.target.closest(
+          ".mobile-tab-item, .sidebar-nav-item, a[href='/dashboard/'], a[href='/kocokan/'], a[href='/riwayat-kas/'], a[href='/grup/']",
+        );
         if (!tabLink) return;
 
         const href = tabLink.getAttribute("href");
@@ -1371,195 +1682,374 @@
           return;
         }
 
+        const targetPath = normalizeTabPath(href);
         // Cegah klik berulang pada tab yang sedang aktif
-        if (
-          tabLink.classList.contains("active") &&
-          window.location.pathname === href
-        ) {
+        if (normalizeTabPath(window.location.href) === targetPath) {
           e.preventDefault();
           return;
         }
 
         e.preventDefault();
 
-        // 1. RESPON SENTUHAN INSTAN 0ms (Aktifkan tab detik itu juga!)
-        if (tabLink.classList.contains("mobile-tab-item")) {
-          document
-            .querySelectorAll(".mobile-tab-item")
-            .forEach((el) => el.classList.remove("active"));
-          tabLink.classList.add("active");
-          const targetIndex = parseInt(
-            tabLink.getAttribute("data-tab-index") || "0",
-            10,
-          );
-          moveFluidIndicator(targetIndex, true);
-        } else if (tabLink.classList.contains("sidebar-nav-item")) {
-          document
-            .querySelectorAll(".sidebar-nav-item")
-            .forEach((el) => el.classList.remove("active"));
-          tabLink.classList.add("active");
-        }
+        // 1. RESPON SENTUHAN INSTAN 0ms (Sinkronkan Mobile Tab Bar & Sidebar)
+        const targetIdx = tabLink.hasAttribute("data-tab-index")
+          ? parseInt(tabLink.getAttribute("data-tab-index") || "0", 10)
+          : TAB_ROUTE_INDEX[targetPath] ?? 0;
 
-        // Efek getar taktil lembut pada HP jika didukung
+        document.querySelectorAll(".mobile-tab-item").forEach((el) => {
+          const idx = parseInt(el.getAttribute("data-tab-index") || "-1", 10);
+          el.classList.toggle("active", idx === targetIdx);
+        });
+        lastActiveTabIndex = targetIdx;
+        moveFluidIndicator(targetIdx, true);
+
+        document.querySelectorAll("aside .sidebar-nav-item").forEach((el) => {
+          el.classList.toggle(
+            "active",
+            normalizeTabPath(el.getAttribute("href") || "") === targetPath,
+          );
+        });
+
+        // Efek getar taktil lembut pada HP jika didukung & efek gelembung kaca
         if (navigator.vibrate) {
           try {
             navigator.vibrate(12);
           } catch (_) {}
         }
-
-        // 2. Jalankan Progress Laser Emas
-        const progressBar = document.getElementById("topProgressBar");
-        if (progressBar) {
-          progressBar.style.transition =
-            "transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)";
-          progressBar.style.transform = "translateX(-30%)";
+        if (window.arisanAudio) {
+          window.arisanAudio.playTabBubble(false);
         }
 
-        // 3. Pindah Halaman Tanpa Reload Kasar
+        // 2. Pindah Panel Seketika Tanpa Reload & Tanpa Bongkar DOM
         navigatePageInstantly(href);
       });
 
-      async function navigatePageInstantly(url, opts = {}) {
-        const progressBar = document.getElementById("topProgressBar");
-        try {
-          const res = await fetch(url, {
-            headers: { "X-Requested-With": "XMLHttpRequest" },
-          });
-          if (!res.ok) throw new Error("Status " + res.status);
-          const htmlText = await res.text();
+      const tabPageCache = new Map();
+      const tabFetchingMap = new Map();
 
-          if (progressBar) progressBar.style.transform = "translateX(-10%)";
-
-          const parser = new DOMParser();
-          const doc = parser.parseFromString(htmlText, "text/html");
-
-          // Ganti Title
-          document.title = doc.title;
-
-          // Ganti Konten Halaman Utama
-          const newContent = doc.getElementById("dynamicPageContent");
-          const curContent = document.getElementById("dynamicPageContent");
-          if (newContent && curContent) {
-            curContent.innerHTML = newContent.innerHTML;
-          }
-
-          // Ganti Root Modals
-          const newModals = doc.getElementById("modalPortalRoot");
-          const curModals = document.getElementById("modalPortalRoot");
-          if (newModals && curModals) {
-            curModals.innerHTML = newModals.innerHTML;
-          }
-
-          // Update Desktop Header info jika ada
-          const newHeader = doc.querySelector("header");
-          const curHeader = document.querySelector("header");
-          if (newHeader && curHeader) {
-            curHeader.innerHTML = newHeader.innerHTML;
-          }
-
-          // Update Tab Bar Active States TANPA menghancurkan elemen slider yang sedang meluncur
-          const newNav = doc.getElementById("mobileBottomNav");
-          const curNav = document.getElementById("mobileBottomNav");
-          if (newNav && curNav) {
-            const newActive = newNav.querySelector(".mobile-tab-item.active");
-            const newIdx = newActive
-              ? parseInt(newActive.getAttribute("data-tab-index") || "0", 10)
-              : 0;
-            curNav.querySelectorAll(".mobile-tab-item").forEach((el) => {
-              const idx = parseInt(el.getAttribute("data-tab-index") || "-1", 10);
-              el.classList.toggle("active", idx === newIdx);
-            });
-            lastActiveTabIndex = newIdx;
-            moveFluidIndicator(newIdx, false);
-          }
-
-          // Update Sidebar Active States
-          const newSidebar = doc.querySelector("aside");
-          const curSidebar = document.querySelector("aside");
-          if (newSidebar && curSidebar) {
-            curSidebar.innerHTML = newSidebar.innerHTML;
-          }
-
-          // Update Flash Alerts jika ada
-          const newMsg = doc.getElementById("djangoMessagesContainer");
-          const curMsg = document.getElementById("djangoMessagesContainer");
-          if (newMsg && curMsg) {
-            curMsg.outerHTML = newMsg.outerHTML;
-            initFlashAlertAutoDismiss();
-          } else if (newMsg && !curMsg) {
-            const mainContent = document.getElementById("dynamicPageContent");
-            if (mainContent) {
-              mainContent.parentNode.insertBefore(newMsg, mainContent);
-              initFlashAlertAutoDismiss();
-            }
-          } else if (!newMsg && curMsg) {
-            curMsg.remove();
-          }
-
-          // Jalankan Script Baru dari Halaman yang Di-swap di Global Window Scope
-          const scripts = doc.querySelectorAll(
-            "#dynamicPageContent script, #modalPortalRoot script, body script:not([src])",
+      window.invalidateTabCache = function (specificPath) {
+        if (specificPath) {
+          const p = normalizeTabPath(specificPath);
+          tabPageCache.delete(p);
+          const panel = document.querySelector(
+            `.spa-tab-panel[data-spa-path="${p}"]`,
           );
-          scripts.forEach((oldScript) => {
+          if (panel) panel.setAttribute("data-stale", "1");
+        } else {
+          tabPageCache.clear();
+          document.querySelectorAll(".spa-tab-panel").forEach((panel) => {
+            panel.setAttribute("data-stale", "1");
+          });
+        }
+      };
+
+      function extractPageSnapshot(doc, path) {
+        const contentEl = doc.getElementById("dynamicPageContent");
+        const panelInner =
+          contentEl?.querySelector(".spa-tab-panel") || contentEl;
+        const modalsEl = doc.getElementById("modalPortalRoot");
+        const navEl = doc.getElementById("mobileBottomNav");
+        const mainEl = doc.getElementById("mainContentContainer");
+        const headerEl = doc.querySelector("header");
+        const msgEl = doc.getElementById("djangoMessagesContainer");
+
+        const activeMob = navEl
+          ? navEl.querySelector(".mobile-tab-item.active")
+          : null;
+        const activeIdx = activeMob
+          ? parseInt(activeMob.getAttribute("data-tab-index") || "0", 10)
+          : TAB_ROUTE_INDEX[path] ?? 0;
+
+        const sidebarActive = doc.querySelector("aside .sidebar-nav-item.active");
+        const activeSidebarHref = sidebarActive
+          ? sidebarActive.getAttribute("href")
+          : path;
+
+        const inlineScripts = [];
+        doc
+          .querySelectorAll(
+            "#dynamicPageContent script, #modalPortalRoot script, body script:not([src])",
+          )
+          .forEach((oldScript) => {
             const code = oldScript.innerText || oldScript.textContent;
             if (
               code &&
               !code.includes("navigatePageInstantly") &&
               !code.includes("topProgressBar")
             ) {
-              try {
-                const s = document.createElement("script");
-                s.textContent = code;
-                document.body.appendChild(s);
-                setTimeout(() => {
-                  s.remove();
-                }, 100);
-              } catch (err) {
-                console.warn("Script execution notice:", err);
-              }
+              inlineScripts.push(code);
             }
           });
 
-          // Sinkronkan kode room aktif untuk Smart Delta Poller
-          const newMain = doc.getElementById("mainContentContainer");
-          const curMain = document.getElementById("mainContentContainer");
-          if (newMain && curMain) {
-            const nextCode = newMain.getAttribute("data-room-code") || "";
-            if (curMain.getAttribute("data-room-code") !== nextCode) {
-              curMain.setAttribute("data-room-code", nextCode);
-              if (window.resetDeltaSyncRoom) window.resetDeltaSyncRoom(nextCode);
-            }
-          }
+        return {
+          path,
+          title: doc.title,
+          contentHtml: panelInner ? panelInner.innerHTML : "",
+          modalsHtml: modalsEl ? modalsEl.innerHTML : "",
+          headerHtml: headerEl ? headerEl.innerHTML : "",
+          msgHtml: msgEl ? msgEl.outerHTML : "",
+          roomCode: mainEl ? mainEl.getAttribute("data-room-code") || "" : "",
+          activeIdx,
+          activeSidebarHref,
+          inlineScripts,
+          fetchedAt: Date.now(),
+        };
+      }
 
-          // Re-inisialisasi Ikon Lucide
+      function executeTabScripts(snap) {
+        document
+          .querySelectorAll("script[data-spa-script]")
+          .forEach((el) => el.remove());
+        snap.inlineScripts.forEach((code) => {
+          try {
+            const s = document.createElement("script");
+            s.setAttribute("data-spa-script", "1");
+            s.textContent = `(function(){\n${code}\n})();`;
+            document.body.appendChild(s);
+          } catch (err) {
+            console.warn("Script execution notice:", err);
+          }
+        });
+      }
+
+      function getOrCreateMountedPanel(snap, makeVisible) {
+        const container = document.getElementById("dynamicPageContent");
+        if (!container) return null;
+
+        let panel = container.querySelector(
+          `.spa-tab-panel[data-spa-path="${snap.path}"]`,
+        );
+        const isNewOrStale =
+          !panel || panel.getAttribute("data-stale") === "1";
+
+        if (!panel) {
+          panel = document.createElement("div");
+          panel.className = "spa-tab-panel hidden";
+          panel.setAttribute("data-spa-path", snap.path);
+          panel.innerHTML = snap.contentHtml;
+          container.appendChild(panel);
           if (window.lucide) {
-            lucide.createIcons();
+            lucide.createIcons({ root: panel });
           }
+        } else if (panel.getAttribute("data-stale") === "1") {
+          panel.innerHTML = snap.contentHtml;
+          panel.removeAttribute("data-stale");
+          if (window.lucide) {
+            lucide.createIcons({ root: panel });
+          }
+        }
 
-          // Simpan History & Scroll ke Atas Instan (kecuali saat background delta sync)
-          if (!opts.skipPushState) {
-            window.history.pushState({ url }, doc.title, url);
-          }
-          if (!opts.preserveScroll) {
-            window.scrollTo({ top: 0, behavior: "instant" });
-          }
+        if (makeVisible) {
+          container.querySelectorAll(".spa-tab-panel").forEach((el) => {
+            el.classList.toggle("hidden", el !== panel);
+          });
+        }
+        return { panel, isNewOrStale };
+      }
 
-          // Tuntaskan Progress Bar Laser
-          if (progressBar) {
-            progressBar.style.transform = "translateX(0%)";
-            setTimeout(() => {
-              progressBar.style.transition = "none";
-              progressBar.style.transform = "translateX(-100%)";
-            }, 200);
+      function activateMountedTab(snap, url, opts = {}) {
+        document.body.classList.remove("modal-open");
+        isModalOpen = false;
+        const plusIcon = document.querySelector("#mobilePlusBtn .plus-icon");
+        if (plusIcon) plusIcon.style.transform = "rotate(0deg)";
+
+        document.title = snap.title;
+
+        // 1. Tampilkan panel DOM yang sudah ada di memori (0ms, TANPA innerHTML!)
+        getOrCreateMountedPanel(snap, true);
+
+        // 2. Tukar modal portal root hanya bila perlu
+        const curModals = document.getElementById("modalPortalRoot");
+        if (curModals && curModals.getAttribute("data-modal-path") !== snap.path) {
+          curModals.innerHTML = snap.modalsHtml;
+          curModals.setAttribute("data-modal-path", snap.path);
+          if (window.lucide) {
+            lucide.createIcons({ root: curModals });
           }
+        } else if (curModals && opts.forceFresh) {
+          curModals.innerHTML = snap.modalsHtml;
+          if (window.lucide) {
+            lucide.createIcons({ root: curModals });
+          }
+        }
+
+        // 3. Sinkronkan kode room & header hanya jika room berubah atau refresh paksa
+        const curMain = document.getElementById("mainContentContainer");
+        const prevRoom = curMain ? curMain.getAttribute("data-room-code") || "" : "";
+        if (curMain && (prevRoom !== snap.roomCode || opts.forceHeaderRefresh)) {
+          curMain.setAttribute("data-room-code", snap.roomCode);
+          if (prevRoom !== snap.roomCode && window.resetDeltaSyncRoom) {
+            window.resetDeltaSyncRoom(snap.roomCode);
+          }
+          const curHeader = document.querySelector("header");
+          if (curHeader && snap.headerHtml) {
+            curHeader.innerHTML = snap.headerHtml;
+            if (window.lucide) lucide.createIcons({ root: curHeader });
+            if (window.arisanAudio) window.arisanAudio.syncSoundToggleUI();
+          }
+        }
+
+        // 4. Sinkronkan status aktif Tab Bar & Sidebar
+        const curNav = document.getElementById("mobileBottomNav");
+        if (curNav) {
+          curNav.querySelectorAll(".mobile-tab-item").forEach((el) => {
+            const idx = parseInt(el.getAttribute("data-tab-index") || "-1", 10);
+            el.classList.toggle("active", idx === snap.activeIdx);
+          });
+          lastActiveTabIndex = snap.activeIdx;
+          moveFluidIndicator(snap.activeIdx, false);
+        }
+
+        document.querySelectorAll("aside .sidebar-nav-item").forEach((el) => {
+          const itemPath = normalizeTabPath(el.getAttribute("href") || "");
+          const targetPath = normalizeTabPath(snap.activeSidebarHref || snap.path);
+          el.classList.toggle("active", itemPath === targetPath);
+        });
+
+        // 5. Jalankan script halaman tujuan (ringan & terisolasi)
+        executeTabScripts(snap);
+
+        if (!opts.skipPushState && normalizeTabPath(window.location.href) !== snap.path) {
+          window.history.pushState({ url }, snap.title, url);
+        }
+        if (!opts.preserveScroll) {
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+      }
+
+      async function fetchPageSnapshot(url, preMountHidden = false) {
+        const path = normalizeTabPath(url);
+        if (tabFetchingMap.has(path)) {
+          return tabFetchingMap.get(path);
+        }
+        const p = (async () => {
+          try {
+            const res = await fetch(url, {
+              headers: { "X-Requested-With": "XMLHttpRequest" },
+              cache: "no-store",
+            });
+            if (!res.ok) throw new Error("Status " + res.status);
+            const htmlText = await res.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlText, "text/html");
+            const snap = extractPageSnapshot(doc, path);
+            tabPageCache.set(path, snap);
+            if (preMountHidden && normalizeTabPath(window.location.href) !== path) {
+              getOrCreateMountedPanel(snap, false);
+            }
+            return snap;
+          } finally {
+            tabFetchingMap.delete(path);
+          }
+        })();
+        tabFetchingMap.set(path, p);
+        return p;
+      }
+
+      function finishProgressLaser() {
+        const progressBar = document.getElementById("topProgressBar");
+        if (!progressBar) return;
+        progressBar.style.transform = "translateX(0%)";
+        setTimeout(() => {
+          progressBar.style.transition = "none";
+          progressBar.style.transform = "translateX(-100%)";
+        }, 120);
+      }
+
+      async function navigatePageInstantly(url, opts = {}) {
+        const path = normalizeTabPath(url);
+        const existingPanel = document.querySelector(
+          `.spa-tab-panel[data-spa-path="${path}"]`,
+        );
+        const cached = tabPageCache.get(path);
+        const isStale = existingPanel?.getAttribute("data-stale") === "1";
+
+        // 1. JALUR KILAT 0.0ms (Panel DOM sudah terpasang di halaman!)
+        if (cached && !opts.forceFresh && !opts.isPullRefresh && !opts.isDeltaSync) {
+          activateMountedTab(cached, url, opts);
+          finishProgressLaser();
+
+          // Jika tadi sempat ditandai kotor (misal habis setor), refresh senyap di latar belakang
+          if (isStale) {
+            fetchPageSnapshot(url, false)
+              .then((freshSnap) => {
+                if (existingPanel) existingPanel.setAttribute("data-stale", "1");
+                if (normalizeTabPath(window.location.href) === path) {
+                  activateMountedTab(freshSnap, url, {
+                    skipPushState: true,
+                    preserveScroll: true,
+                    forceFresh: true,
+                  });
+                }
+              })
+              .catch(() => {});
+          }
+          return;
+        }
+
+        // 2. JALUR NETWORK (Hanya saat Pull-to-Refresh, Delta Sync, atau baru dibuka milidetik pertama)
+        const progressBar = document.getElementById("topProgressBar");
+        if (progressBar) {
+          progressBar.style.transition =
+            "transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)";
+          progressBar.style.transform = "translateX(-30%)";
+        }
+        try {
+          const snap = await fetchPageSnapshot(url, false);
+          if (opts.isPullRefresh || opts.isDeltaSync) {
+            window.invalidateTabCache();
+            tabPageCache.set(path, snap);
+            if (existingPanel) existingPanel.setAttribute("data-stale", "1");
+          }
+          activateMountedTab(snap, url, {
+            ...opts,
+            forceFresh: true,
+            forceHeaderRefresh: !!(opts.isPullRefresh || opts.isDeltaSync),
+          });
+          finishProgressLaser();
         } catch (err) {
           console.warn("Fallback ke navigasi biasa:", err);
-          if (!opts.isPullRefresh) {
+          if (!opts.isPullRefresh && !opts.isDeltaSync) {
             window.location.href = url;
-          } else {
+          } else if (opts.isPullRefresh) {
             window.location.reload();
           }
         }
+      }
+
+      // Langsung simpan tab aktif & pre-mount 3 tab lain segera setelah DOM siap (tanpa menunggu font/CDN)
+      function seedAndPremountTabs() {
+        const curPath = normalizeTabPath(window.location.href);
+        if (!tabPageCache.has(curPath)) {
+          tabPageCache.set(curPath, extractPageSnapshot(document, curPath));
+        }
+        const curModals = document.getElementById("modalPortalRoot");
+        if (curModals && !curModals.getAttribute("data-modal-path")) {
+          curModals.setAttribute("data-modal-path", curPath);
+        }
+
+        const candidateLinks = Array.from(
+          document.querySelectorAll("#mobileBottomNav a.mobile-tab-item[href]"),
+        ).map((el) => el.getAttribute("href"));
+
+        let delay = 80;
+        candidateLinks.forEach((href) => {
+          const p = normalizeTabPath(href);
+          if (p && p !== curPath && !tabPageCache.has(p)) {
+            setTimeout(() => {
+              if (!document.hidden && !tabPageCache.has(p)) {
+                fetchPageSnapshot(href, true).catch(() => {});
+              }
+            }, delay);
+            delay += 120;
+          }
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", seedAndPremountTabs);
+      } else {
+        seedAndPremountTabs();
       }
 
       // Dukungan Tombol Back/Forward Browser HP
@@ -1661,7 +2151,7 @@
           "touchstart",
           (e) => {
             if (isRefreshing || e.touches.length !== 1) return;
-            if (document.body.style.overflow === "hidden") return;
+            if (document.body.classList.contains("modal-open")) return;
             if (e.target.closest("input, textarea, select, [data-no-ptr]"))
               return;
             if (!isAtTop()) return;
@@ -1694,16 +2184,25 @@
               return;
             }
 
-            // Resistensi elastis (tarikan terasa kenyal)
+            // Resistensi elastis (tarikan terasa kenyal) + suara karet ketapel
             const dampedPull = Math.min(MAX_PULL, Math.pow(deltaY, 0.85) * 1.35);
             currentPull = dampedPull;
             renderDrop(dampedPull);
+
+            if (dampedPull > 8 && window.arisanAudio) {
+              window.arisanAudio.updatePullTension(
+                Math.min(1, dampedPull / TRIGGER_THRESHOLD),
+              );
+            }
 
             if (dampedPull >= TRIGGER_THRESHOLD) {
               container.classList.add("is-armed");
               hintEl.textContent = "Lepas untuk segarkan";
               if (!hasVibrated) {
                 hasVibrated = true;
+                if (window.arisanAudio) {
+                  window.arisanAudio.playSlingshotLock();
+                }
                 if (navigator.vibrate) {
                   try {
                     navigator.vibrate(15);
@@ -1728,6 +2227,9 @@
             container.classList.remove("is-armed");
             container.classList.add("is-refreshing");
             hintEl.textContent = "Menyegarkan data...";
+            if (window.arisanAudio) {
+              window.arisanAudio.playJellyBounce();
+            }
 
             animateDropTo(54, 180);
             const minDisplayPromise = new Promise((res) =>
@@ -1753,6 +2255,9 @@
             }
           } else {
             container.classList.remove("is-armed");
+            if (currentPull > 24 && window.arisanAudio) {
+              window.arisanAudio.playJellyBounce();
+            }
             animateDropTo(0, 220);
           }
         }
@@ -1783,11 +2288,13 @@
         window.markLocalMutation = function () {
           lastLocalMutationAt = Date.now();
           lastRoomVersion = null;
+          if (window.invalidateTabCache) window.invalidateTabCache();
         };
 
         window.resetDeltaSyncRoom = function (newCode) {
           activeRoomCode = (newCode || "").trim();
           lastRoomVersion = null;
+          if (window.invalidateTabCache) window.invalidateTabCache();
         };
 
         function patchDashboardKPI(data) {
@@ -1815,7 +2322,7 @@
 
         async function runHeartbeatCheck() {
           if (!activeRoomCode || document.hidden || isPolling) return;
-          if (document.body.style.overflow === "hidden") return;
+          if (document.body.classList.contains("modal-open")) return;
 
           const activeEl = document.activeElement;
           if (
@@ -1851,7 +2358,11 @@
 
               // Hindari gangguan jika bola pengocokan sedang berputar
               const sphere = document.getElementById("raffleSphere");
-              if (sphere && sphere.classList.contains("is-spinning")) {
+              if (
+                sphere &&
+                (sphere.classList.contains("spinning") ||
+                  sphere.classList.contains("is-spinning"))
+              ) {
                 return;
               }
 

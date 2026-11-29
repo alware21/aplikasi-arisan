@@ -40,15 +40,22 @@
        1. OPENING ANIMATION: LIQUID MORPH SPLASH SCREEN (HANYA LAYAR AWAL)
        ======================================================================== -->
   <div id="splash-overlay">
-    <div class="splash-logo-container flex flex-col items-center">
+    <div class="splash-logo-container flex flex-col items-center px-6 w-full max-w-xs">
       <div class="w-24 h-24 mb-4">
         <img src="{% static 'img/logo.svg' %}" alt="Logo Arisan Digital" class="w-full h-full drop-shadow-2xl">
       </div>
       <h1 class="text-3xl font-black text-white tracking-wide">ARISAN DIGITAL</h1>
       <p class="text-amber-100 text-xs mt-1 font-semibold tracking-wider">by Alware Platform</p>
-      <div class="flex items-center gap-2 mt-6 px-4 py-2 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-semibold">
-        <span class="w-2 h-2 rounded-full bg-amber-200 animate-ping"></span>
-        Memuat Sistem Portal &amp; Peran...
+
+      <!-- Progress Bar Stage (20% -> 90% -> 100%) -->
+      <div class="w-full mt-6 space-y-2">
+        <div class="flex items-center justify-between text-[11px] font-bold text-amber-50">
+          <span id="splashStatusText">Mempersiapkan portal...</span>
+          <span id="splashPctText" class="px-2 py-0.5 rounded-full bg-white/25 backdrop-blur-md tabular-nums font-black">20%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-amber-950/25 border border-white/30 overflow-hidden shadow-inner">
+          <div id="splashProgressFill" class="h-full rounded-full bg-gradient-to-r from-amber-100 via-white to-amber-200 shadow-[0_0_14px_rgba(255,255,255,0.8)] transition-all duration-300 ease-out" style="width: 20%;"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -335,14 +342,83 @@
   <script>
     lucide.createIcons();
 
-    // Trigger Liquid Morph Splash Screen Transition Cepat & Responsif
+    // Efek Suara Kaca Retak Halus ("krekk-ting!") di akhir splash 100%
+    function playPortalCrystalCrack() {
+      try {
+        if (localStorage.getItem('arisan_sound_muted') === '1') return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        const now = ctx.currentTime;
+
+        // Impulse crack 1 & 2 ("kr-rekk!")
+        [0, 0.026].forEach((offset, idx) => {
+          const dur = idx === 0 ? 0.018 : 0.032;
+          const bufSize = Math.floor(ctx.sampleRate * dur);
+          const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.006));
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(idx === 0 ? 2200 : 3100, now + offset);
+          bp.Q.value = 3.5;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(idx === 0 ? 0.22 : 0.3, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+          src.connect(bp);
+          bp.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(now + offset);
+        });
+
+        // Crystal shard shimmer ("ting!")
+        [2780, 4160].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + 0.02);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.16);
+          gain.gain.setValueAtTime(i === 0 ? 0.055 : 0.03, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + 0.02);
+          osc.stop(now + 0.17);
+        });
+      } catch (_) {}
+    }
+
+    // Trigger Liquid Morph Splash Screen Progress (20% -> 90% -> 100% + Crack!)
     window.addEventListener('DOMContentLoaded', () => {
       const splash = document.getElementById('splash-overlay');
+      const fillEl = document.getElementById('splashProgressFill');
+      const pctEl = document.getElementById('splashPctText');
+      const statusEl = document.getElementById('splashStatusText');
+
+      const updateSplash = (pct, msg) => {
+        if (fillEl) fillEl.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (statusEl && msg) statusEl.textContent = msg;
+      };
+
       if (splash) {
+        updateSplash(20, 'Mempersiapkan portal...');
+        setTimeout(() => updateSplash(90, 'Memuat antarmuka kaca...'), 150);
         setTimeout(() => {
-          splash.classList.add('liquid-collapsed');
-          setTimeout(() => splash.remove(), 450);
-        }, 180);
+          updateSplash(100, 'Siap! Membuka ruang...');
+          playPortalCrystalCrack();
+          setTimeout(() => {
+            splash.classList.add('liquid-collapsed');
+            setTimeout(() => splash.remove(), 450);
+          }, 150);
+        }, 440);
       }
       updateAturanSetor();
 
